@@ -38,7 +38,7 @@ def create_app(db_url: str | None = None, base_url: str | None = None) -> FastAP
         allow_origins=["*"],
         allow_credentials=True,
         allow_methods=["*"],
-        allow_headers=["*"] ,
+        allow_headers=["*"],
     )
 
     @app.get("/")
