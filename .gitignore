@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor
+.vscode/
+
+# OS
+.DS_Store
+
+# Local data
+/data/

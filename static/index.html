@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>URL Shortener</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: rgba(255,255,255,0.08);
+      --card2: rgba(255,255,255,0.06);
+      --text: #eaf0ff;
+      --muted: rgba(234,240,255,0.72);
+      --border: rgba(255,255,255,0.14);
+      --accent: #7c5cff;
+      --accent2: #2dd4bf;
+      --danger: #fb7185;
+      --shadow: 0 18px 45px rgba(0,0,0,0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1000px 600px at 15% 10%, rgba(124,92,255,0.35), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(45,212,191,0.22), transparent 55%),
+        radial-gradient(800px 600px at 50% 80%, rgba(59,130,246,0.20), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .container {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      padding: 18px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .row input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      outline: none;
+    }
+
+    .row input:focus {
+      border-color: rgba(124,92,255,0.65);
+      box-shadow: 0 0 0 3px rgba(124,92,255,0.16);
+    }
+
+    button {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: linear-gradient(135deg, rgba(124,92,255,0.95), rgba(45,212,191,0.75));
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 132px;
+    }
+
+    button[disabled] {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .result {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      display: none;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    .result a:hover { text-decoration: underline; }
+
+    .small-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 8px 10px;
+      min-width: unset;
+      font-weight: 600;
+    }
+
+    .error {
+      margin-top: 12px;
+      color: #fff;
+      background: rgba(251,113,133,0.14);
+      border: 1px solid rgba(251,113,133,0.35);
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .stats h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: rgba(234,240,255,0.9);
+    }
+
+    .kpi {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi .value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .recent {
+      display: grid;
+      gap: 10px;
+    }
+
+    .recent-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .recent-item .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: rgba(234,240,255,0.92);
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .link {
+      color: rgba(234,240,255,0.92);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .link:hover { text-decoration: underline; }
+
+    .footer {
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(234,240,255,0.56);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(45,212,191,0.18);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <div class="pill"><span class="dot"></span> FastAPI + SQLite • Docker-ready</div>
+      <h1>URL Shortener</h1>
+      <p>Paste a long URL and get a short link. Redirects use HTTP 307, and click stats are tracked.</p>
+
+      <form id="form" autocomplete="off">
+        <div class="row">
+          <input id="url" name="url" type="url" placeholder="https://example.com/some/very/long/path" required />
+          <button id="btn" type="submit">Shorten</button>
+        </div>
+      </form>
+
+      <div id="error" class="error"></div>
+
+      <div id="result" class="result">
+        <div>
+          <div style="font-size:12px;color:rgba(234,240,255,0.72);margin-bottom:4px;">Short URL</div>
+          <a id="shortUrl" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <div style="font-size:12px;color:rgba(234,240,255,0.60);margin-top:4px;">Code: <span id="shortCode" class="code"></span></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="copyBtn" class="small-btn" type="button">Copy</button>
+          <button id="refreshBtn" class="small-btn" type="button">Refresh stats</button>
+        </div>
+      </div>
+
+      <div class="footer">
+        Tip: if you're running behind a proxy or different host/port, set <span class="code">BASE_URL</span> on the backend.
+      </div>
+    </section>
+
+    <aside class="card stats">
+      <h2>Stats</h2>
+      <div class="kpi">
+        <div>
+          <div id="totalLinks" class="value">—</div>
+          <div class="label">Total links created</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:4px;">Recent links</h2>
+      <div id="recent" class="recent"></div>
+    </aside>
+  </div>
+
+  <script>
+    const api = {
+      shorten: (url) => fetch('/api/shorten', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      }),
+      summary: () => fetch('/api/summary'),
+      stats: (code) => fetch(`/api/stats/${encodeURIComponent(code)}`)
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    const form = el('form');
+    const input = el('url');
+    const btn = el('btn');
+    const err = el('error');
+
+    const result = el('result');
+    const shortUrl = el('shortUrl');
+    const shortCode = el('shortCode');
+    const copyBtn = el('copyBtn');
+    const refreshBtn = el('refreshBtn');
+
+    const totalLinks = el('totalLinks');
+    const recent = el('recent');
+
+    let lastCode = null;
+
+    function showError(message) {
+      if (!message) {
+        err.textContent = '';
+        err.style.display = 'none';
+        return;
+      }
+      err.textContent = message;
+      err.style.display = 'block';
+    }
+
+    function setLoading(isLoading) {
+      btn.disabled = isLoading;
+      btn.textContent = isLoading ? 'Working...' : 'Shorten';
+    }
+
+    function renderRecent(items) {
+      if (!items || items.length === 0) {
+        recent.innerHTML = `<div class="recent-item" style="color:rgba(234,240,255,0.65);">No links yet. Create one!</div>`;
+        return;
+      }
+
+      recent.innerHTML = items.map((i) => {
+        const dt = new Date(i.created_at);
+        const created = isNaN(dt.getTime()) ? i.created_at : dt.toLocaleString();
+        return `
+          <div class="recent-item">
+            <div class="top">
+              <div class="code">${i.short_code}</div>
+              <div class="meta"><span>${i.clicks} clicks</span></div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <a class="link" href="${i.short_url}" target="_blank" rel="noopener noreferrer">${i.short_url}</a>
+            </div>
+            <div class="meta">
+              <span>Created: ${created}</span>
+            </div>
+            <div class="meta" style="margin-top:6px;">
+              <span style="opacity:0.85;">→</span>
+              <a class="link" href="${i.original_url}" target="_blank" rel="noopener noreferrer">${i.original_url}</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadSummary() {
+      const res = await api.summary();
+      if (!res.ok) throw new Error('Failed to load summary');
+      const data = await res.json();
+      totalLinks.textContent = String(data.total_links);
+      renderRecent(data.recent);
+    }
+
+    async function handleShorten(e) {
+      e.preventDefault();
+      showError('');
+      setLoading(true);
+
+      try {
+        const url = input.value.trim();
+        const res = await api.shorten(url);
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok) {
+          const msg = (data && data.detail) ? JSON.stringify(data.detail) : 'Invalid URL';
+          throw new Error(msg);
+        }
+
+        lastCode = data.short_code;
+        shortUrl.href = data.short_url;
+        shortUrl.textContent = data.short_url;
+        shortCode.textContent = data.short_code;
+        result.style.display = 'flex';
+
+        await loadSummary();
+      } catch (e) {
+        showError(e.message || 'Something went wrong');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      if (!shortUrl.textContent) return;
+      try {
+        await navigator.clipboard.writeText(shortUrl.textContent);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 900);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = shortUrl.textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 900);
+      }
+    });
+
+    refreshBtn.addEventListener('click', async () => {
+      try {
+        await loadSummary();
+      } catch {
+        showError('Failed to refresh stats');
+      }
+    });
+
+    form.addEventListener('submit', handleShorten);
+
+    loadSummary().catch(() => {
+      totalLinks.textContent = '—';
+      renderRecent([]);
+    });
+  </script>
+</body>
+</html>
